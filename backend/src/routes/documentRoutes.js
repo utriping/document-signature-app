@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import multer from 'multer';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import { protect } from '../middleware/auth.js';
+import { upload, list, detail, file, createShare } from '../controllers/documentController.js';
+const router = Router();
+const storage = multer.diskStorage({ destination: path.resolve('storage/uploads'), filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}.pdf`) });
+const uploader = multer({ storage, limits: { fileSize: Number(process.env.MAX_FILE_SIZE_MB || 15) * 1024 * 1024 }, fileFilter: (req, file, cb) => cb(null, file.mimetype === 'application/pdf' && file.originalname.toLowerCase().endsWith('.pdf')) });
+router.use(protect); router.post('/upload', uploader.single('file'), upload); router.get('/', list); router.get('/:id', detail); router.get('/:id/file', file); router.post('/:id/share', createShare);
+export default router;
